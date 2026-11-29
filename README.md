@@ -144,6 +144,10 @@ the _Expat_ object, not the Parser object.
         directly set. Otherwise, if true, it forces the use of a file based external
         entity handler.
 
+        Note that the file based handler still reads any local file named by an
+        external entity, so `NoLWP` alone is not sufficient for untrusted input.
+        See ["External Entities and Untrusted Input"](#external-entities-and-untrusted-input) below.
+
     - BillionLaughsAttackProtectionMaximumAmplification
 
         Sets the maximum amplification factor for the Billion Laughs attack
@@ -350,6 +354,12 @@ a true value, otherwise XML::Parser::file\_ext\_ent\_handler is the default
 handler for external entities. Even without the NoLWP option, if the
 URI or LWP modules are missing, the file based handler ends up being used
 after giving a warning on the first external entity reference.
+
+**Security note:** with the default LWP handler, an external entity in the
+document (for example `<!ENTITY e SYSTEM "http://host/path">`) causes the
+parser to make a network request to whatever URL the document names. Do not
+rely on the default handler when parsing untrusted XML. See
+["External Entities and Untrusted Input"](#external-entities-and-untrusted-input).
 
 The LWP external entity handler will use proxies defined in the environment
 (http\_proxy, ftp\_proxy, etc.).
@@ -585,6 +595,51 @@ to [XML::Parser::Expat](https://metacpan.org/pod/XML%3A%3AParser%3A%3AExpat) and
 
 All of these options will `croak` at runtime if the underlying libexpat does
 not support them.
+
+## External Entities and Untrusted Input
+
+By default, XML::Parser resolves external entities declared in the document.
+When [LWP::UserAgent](https://metacpan.org/pod/LWP%3A%3AUserAgent) and [URI](https://metacpan.org/pod/URI) are installed and no **ExternEnt** handler or
+**NoLWP** option is given, the default handler fetches the entity's system
+identifier with LWP. A document such as:
+
+    <!DOCTYPE d [ <!ENTITY e SYSTEM "http://169.254.169.254/latest/meta-data/"> ]>
+    <d>&e;</d>
+
+will cause the parser to request that URL and splice the response into the
+parsed content. This allows a document author to make the parsing process
+reach internal network services or cloud metadata endpoints (Server-Side
+Request Forgery), and to read their responses if the parsed output is
+returned to them. LWP follows redirects and honours proxy environment
+variables, so the URL that is ultimately contacted may differ from the one in
+the document.
+
+With **NoLWP**, or when LWP is not installed, the file based handler is used
+instead. It makes no network requests, but it will open and read any local
+file the document names (for example `/etc/passwd`), which is equally
+dangerous for untrusted input.
+
+**NoExpand** does not prevent external entities from being resolved.
+
+When parsing XML from an untrusted source, install your own **ExternEnt**
+handler. To reject documents that reference external entities, return
+`undef`, which makes the parse fail:
+
+    my $parser = XML::Parser->new(
+      Style    => 'Tree',
+      Handlers => { ExternEnt => sub { return undef } },
+    );
+
+To silently ignore them instead, return an empty string:
+
+    my $parser = XML::Parser->new(
+      Style    => 'Tree',
+      Handlers => { ExternEnt => sub { return '' } },
+    );
+
+If some external entities are legitimately needed, write a handler that
+resolves only an explicit allowlist of known system identifiers (for
+example, a local copy of a DTD) and returns `undef` for everything else.
 
 ## Billion Laughs Attack Protection
 
