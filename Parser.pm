@@ -488,10 +488,17 @@ dedicated declaration handlers instead of the Default handler.
 
 =item * MaxEntitySize
 
-Sets the maximum size (in bytes) for external entities fetched via the LWP
-handler.  When an HTTP response exceeds this limit, the fetch is aborted and
+Sets the maximum size (in bytes) for each external entity fetched via the
+LWP handler.  When an entity exceeds this limit, the fetch is aborted and
 a parse error is raised.  Defaults to 10,485,760 (10 MB).  Set to C<0> to
 disable the size limit entirely.
+
+The LWP handler fetches every external entity through L<LWP::UserAgent>,
+not only C<http:> and C<https:> ones.  A SYSTEM identifier that is a
+relative or absolute local path is resolved to a C<file:> URI, so the limit
+applies to local entity files (including an external DTD) as well as to
+network responses.  The limit applies to each entity separately, not to
+the total size of all entities in a document.
 
 This option only affects the built-in LWP external entity handler.  It has
 no effect when using a custom ExternEnt handler or the file-based handler

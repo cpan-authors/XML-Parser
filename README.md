@@ -138,6 +138,24 @@ the _Expat_ object, not the Parser object.
         **ExternEnt** handler) and subsequent declarations are routed to their
         dedicated declaration handlers instead of the Default handler.
 
+    - MaxEntitySize
+
+        Sets the maximum size (in bytes) for each external entity fetched via the
+        LWP handler.  When an entity exceeds this limit, the fetch is aborted and
+        a parse error is raised.  Defaults to 10,485,760 (10 MB).  Set to `0` to
+        disable the size limit entirely.
+
+        The LWP handler fetches every external entity through [LWP::UserAgent](https://metacpan.org/pod/LWP%3A%3AUserAgent),
+        not only `http:` and `https:` ones.  A SYSTEM identifier that is a
+        relative or absolute local path is resolved to a `file:` URI, so the limit
+        applies to local entity files (including an external DTD) as well as to
+        network responses.  The limit applies to each entity separately, not to
+        the total size of all entities in a document.
+
+        This option only affects the built-in LWP external entity handler.  It has
+        no effect when using a custom ExternEnt handler or the file-based handler
+        (NoLWP).
+
     - NoLWP
 
         This option has no effect if the ExternEnt or ExternEntFin handlers are
