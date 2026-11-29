@@ -571,6 +571,15 @@ looks for a file in the path list @XML::Parser::Expat::Encoding\_Path, that
 matches the lower-cased name with a '.enc' extension. The first one it
 finds, it loads.
 
+As a security measure, the default @XML::Parser::Expat::Encoding\_Path
+contains only the directories where this distribution's encoding maps are
+installed. It does not include the current working directory, so a
+document cannot cause an encoding map to be loaded from there. See
+["Encoding Maps and the Working Directory"](#encoding-maps-and-the-working-directory) under ["SECURITY"](#security). To use
+your own encoding maps, add their directory to the path list:
+
+    push @XML::Parser::Expat::Encoding_Path, '/path/to/my/encodings';
+
 If you wish to build your own encoding maps, check out the XML::Encoding
 module from CPAN.
 
@@ -660,6 +669,31 @@ To silently ignore them instead, return an empty string:
 If some external entities are legitimately needed, write a handler that
 resolves only an explicit allowlist of known system identifiers (for
 example, a local copy of a DTD) and returns `undef` for everything else.
+
+## Encoding Maps and the Working Directory
+
+The encoding named in a document's XML declaration is chosen by whoever
+wrote the document. When expat doesn't know that encoding, XML::Parser
+looks for a matching `.enc` encoding map file and loads it (see
+["ENCODINGS"](#encodings)). Encoding map files are binary data parsed by C code, so
+they must come from a trusted location.
+
+To prevent a document from loading an encoding map that an attacker has
+placed on disk, XML::Parser only searches the directories listed in
+@XML::Parser::Expat::Encoding\_Path for encodings named in a document. By
+default that list contains only the directories where this distribution's
+own encoding maps are installed. **The current working directory is not
+searched.** Earlier versions searched it, so a process parsing untrusted XML
+in a directory that also held untrusted files (for example, uploads) could
+be made to load a crafted encoding map.
+
+If you add directories to @XML::Parser::Expat::Encoding\_Path, add only
+directories that untrusted users cannot write to. In particular, don't add
+the current directory (`.`) back to the list when parsing untrusted input.
+
+Calling `XML::Parser::Expat::load_encoding()` directly with a path that
+includes a directory part (for example `./myenc`) still loads that file.
+That is the application's explicit choice, and a document cannot trigger it.
 
 ## Billion Laughs Attack Protection
 
