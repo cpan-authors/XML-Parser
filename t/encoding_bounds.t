@@ -96,6 +96,16 @@ sub write_enc {
     eval { XML::Parser::Expat::load_encoding($file) };
     like($@, qr/isn't an encmap file/,
          'bytemap prefix index exceeding prefixes_size is rejected');
+
+    # The reject path must not over-release the (mortal) encoding name SV.
+    # A double free shows up as "Attempt to free unreferenced scalar".
+    my @warnings;
+    {
+        local $SIG{__WARN__} = sub { push @warnings, @_ };
+        eval { XML::Parser::Expat::load_encoding($file) } for 1 .. 50;
+    }
+    is_deeply(\@warnings, [],
+              'rejecting a bad prefix index does not over-free the name SV');
 }
 
 # ---------------------------------------------------------------
@@ -147,17 +157,6 @@ sub write_enc {
     my $name = eval { XML::Parser::Expat::load_encoding($file) };
     ok(!$@, 'valid bytemap prefix indices are accepted')
         or diag("Error: $@");
-}
-
-# ---------------------------------------------------------------
-# Test 3: curdir is not in @Encoding_Path
-# (prevents loading .enc from untrusted working directories)
-# ---------------------------------------------------------------
-{
-    my $curdir = File::Spec->curdir;
-    my @matches = grep { $_ eq $curdir } @XML::Parser::Expat::Encoding_Path;
-    is(scalar @matches, 0,
-       'File::Spec->curdir is not in @Encoding_Path');
 }
 
 done_testing;

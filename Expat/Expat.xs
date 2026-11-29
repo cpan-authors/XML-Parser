@@ -2233,7 +2233,6 @@ XML_LoadEncoding(data, size)
 		      Safefree(entry->bytemap);
 		      Safefree(entry->prefixes);
 		      Safefree(entry);
-		      SvREFCNT_dec(RETVAL);
 		      RETVAL = &PL_sv_undef;
 		      goto load_encoding_done;
 		    }
