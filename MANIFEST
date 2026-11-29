@@ -75,6 +75,7 @@ t/encoding.t			Test script
 t/error_hint.t
 t/error_string.t
 t/expat_guards.t
+t/expat_options_method.t
 t/expat_version.t
 t/expat_xs_coverage.t
 t/ext.ent			External entity for parament.t test
