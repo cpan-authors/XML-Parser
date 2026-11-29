@@ -927,6 +927,14 @@ looks for a file in the path list @XML::Parser::Expat::Encoding_Path, that
 matches the lower-cased name with a '.enc' extension. The first one it
 finds, it loads.
 
+By default @XML::Parser::Expat::Encoding_Path contains only the directories
+where this distribution's encoding maps are installed. It does not include
+the current working directory, so a document cannot cause an encoding map
+to be loaded from there. To use your own encoding maps, add their directory
+to the path list:
+
+  push @XML::Parser::Expat::Encoding_Path, '/path/to/my/encodings';
+
 If you wish to build your own encoding maps, check out the XML::Encoding
 module from CPAN.
 
