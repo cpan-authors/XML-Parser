@@ -71,7 +71,9 @@ chdir $tmpdir or die "Cannot chdir to $tmpdir: $!";
 
 # An explicit relative path is the caller's choice and still works.
 {
-    my $rel = File::Spec->catfile( File::Spec->curdir, 'plantedenc' );
+    # Use a literal path: on Win32, File::Spec->catfile(curdir, ...)
+    # canonicalises '.\plantedenc' down to the bare name 'plantedenc'.
+    my $rel = './plantedenc';
     my $name = eval { XML::Parser::Expat::load_encoding($rel) };
     is( $name, 'PLANTEDENC', 'explicit relative path still loads from cwd' )
       or diag("Error: $@");
