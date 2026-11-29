@@ -105,6 +105,7 @@ t/parsefile_base_restore.t
 t/parser_api.t
 t/partial.t			Test script
 t/position_overflow.t
+t/predefined_entity_redefinition.t
 t/recognized_string.t
 t/return_undef_list_context.t
 t/security_api.t
