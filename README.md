@@ -42,7 +42,9 @@ They can also be given as extra arguments to the parse methods, in which
 case they override options given at XML::Parser creation time.
 
 The behavior of the parser is controlled either by `["STYLES"](#styles)` and/or
-`["HANDLERS"](#handlers)` options, or by ["setHandlers"](#sethandlers) method. These all provide
+`["HANDLERS"](#handlers)` options, or by the
+[setHandlers](#sethandlers-type-handler-type-handler) method.
+These all provide
 mechanisms for XML::Parser to set the handlers needed by XML::Parser::Expat.
 If neither `Style` nor `Handlers` are specified, then parsing just
 checks the document for being well-formed.

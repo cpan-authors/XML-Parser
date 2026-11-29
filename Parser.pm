@@ -386,7 +386,9 @@ They can also be given as extra arguments to the parse methods, in which
 case they override options given at XML::Parser creation time.
 
 The behavior of the parser is controlled either by C<L</STYLES>> and/or
-C<L</HANDLERS>> options, or by L</setHandlers> method. These all provide
+C<L</HANDLERS>> options, or by the
+L<setHandlers|/"setHandlers(TYPE, HANDLER [, TYPE, HANDLER [...]])"> method.
+These all provide
 mechanisms for XML::Parser to set the handlers needed by XML::Parser::Expat.
 If neither C<Style> nor C<Handlers> are specified, then parsing just
 checks the document for being well-formed.
