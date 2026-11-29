@@ -48,19 +48,19 @@ sub capture_stream_parse {
 {
     my $xml = '<root attr="a&#13;b"/>';
     my $out = capture_stream_parse($xml);
-    like( $out, qr/&#13;/, 'CR in attribute value is escaped as &#13;' );
+    like( $out, qr/&#(?:13|xD);/, 'CR in attribute value is escaped as a character reference' );
 }
 
 # Test 5: LF in attribute value (&#10;) must survive round-trip
 {
     my $xml = '<root attr="a&#10;b"/>';
     my $out = capture_stream_parse($xml);
-    like( $out, qr/&#10;/, 'LF in attribute value is escaped as &#10;' );
+    like( $out, qr/&#(?:10|xA);/, 'LF in attribute value is escaped as a character reference' );
 }
 
 # Test 6: TAB in attribute value (&#9;) must survive round-trip
 {
     my $xml = '<root attr="a&#9;b"/>';
     my $out = capture_stream_parse($xml);
-    like( $out, qr/&#9;/, 'TAB in attribute value is escaped as &#9;' );
+    like( $out, qr/&#(?:9|x9);/, 'TAB in attribute value is escaped as a character reference' );
 }
