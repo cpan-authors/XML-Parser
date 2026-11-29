@@ -1502,19 +1502,26 @@ extension is appended unless there's one already there. Then, unless
 it's an absolute pathname (i.e. begins with '/'), the first file by that
 name discovered in the @Encoding_Path path list is used.
 
-If ENCODING is a bare name with no directory part (which is always the
-case for an encoding named in a document's XML declaration) and no
-matching file is found in @Encoding_Path, this function croaks. It does
-B<not> look in the current working directory. A name that includes a
-directory part, such as C<./myenc> or C<encodings/myenc>, is still opened
-relative to the current working directory if it isn't found in
+B<Security:> the encoding name in a document's XML declaration is
+controlled by the document's author, and expat passes it to this function
+as a bare name with no directory part. To stop a document from loading an
+encoding map an attacker has placed on disk, a bare name is looked up
+B<only> in @Encoding_Path, and this function croaks if no match is found.
+It does B<not> fall back to the current working directory.
+
+A name that includes a directory part, such as C<./myenc> or
+C<encodings/myenc>, can only come from application code. It is still
+opened relative to the current working directory if it isn't found in
 @Encoding_Path.
 
-The default @Encoding_Path contains the encoding maps installed with this
-distribution. It does not include the current working directory. To load
-encoding maps from another directory automatically, add it to the list:
+The default @Encoding_Path contains only the encoding maps installed with
+this distribution; it does not include the current working directory. To
+load encoding maps from another directory automatically, add it to the
+list. Add only directories that untrusted users cannot write to:
 
   push @XML::Parser::Expat::Encoding_Path, '/path/to/my/encodings';
+
+See L<XML::Parser/"Encoding Maps and the Working Directory"> for details.
 
 The encoding in the file is loaded and kept in the %Encoding_Table
 table. Earlier encodings of the same name are replaced.
