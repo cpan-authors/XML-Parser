@@ -6,7 +6,7 @@ use warnings;
 use XSLoader;
 use Carp;
 
-our $VERSION = '2.59';
+our $VERSION = '2.61';
 
 our ( %Encoding_Table, @Encoding_Path );
 
