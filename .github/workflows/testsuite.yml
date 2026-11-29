@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: perl -V
         run: perl -V
       - name: Install Dependencies
@@ -42,7 +42,7 @@ jobs:
       AUTOMATED_TESTING: 1
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: perl -V
         run: perl -V
       - name: Install system dependencies
@@ -85,7 +85,7 @@ jobs:
           lcov --remove xs_coverage.lcov '/usr/*' --output-file xs_coverage.lcov --rc lcov_branch_coverage=1 || true
           lcov --list xs_coverage.lcov || true
       - name: Upload Perl coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: cover_db/cover.json
@@ -93,7 +93,7 @@ jobs:
           name: perl-coverage
         continue-on-error: true
       - name: Upload XS/C coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: xs_coverage.lcov
@@ -109,7 +109,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: perl -V
         run: perl -V
       - name: Install Dependencies
@@ -136,7 +136,7 @@ jobs:
       AUTOMATED_TESTING: 1
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: perl -V
         run: perl -V
       - name: Install Dependencies
@@ -168,7 +168,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: perl -V
         run: perl -V
       - name: Install Dependencies
@@ -201,7 +201,7 @@ jobs:
       AUTOMATED_TESTING: 1
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: perl -V
         run: perl -V
       - name: Install Dependencies
@@ -232,7 +232,7 @@ jobs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
     steps:
       - id: action
-        uses: perl-actions/perl-versions@v1
+        uses: perl-actions/perl-versions@v2.0
         with:
           since-perl: 5.8
           with-devel: true
@@ -257,7 +257,7 @@ jobs:
       image: perldocker/perl-tester:${{ matrix.perl-version }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install expat
         run: |
           apt-get update && apt-get install -y --no-install-recommends libexpat1-dev
@@ -295,23 +295,27 @@ jobs:
             pkginstall: pkgin -y install perl expat || true
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         timeout-minutes: 5
 
-      - name: Test on ${{ matrix.os.name }}
-        uses: cross-platform-actions/action@v1
-        timeout-minutes: 15
+      - name: Start ${{ matrix.os.name }} VM
+        uses: cross-platform-actions/action@v1.8.0
+        timeout-minutes: 5
         with:
           operating_system: ${{ matrix.os.name }}
           version: ${{ matrix.os.version }}
           shell: bash
-          run: |
-            sudo ${{ matrix.os.pkginstall }}
-            pkg-config --modversion expat 2>/dev/null || true
-            curl -L https://cpanmin.us | sudo perl - --notest --installdeps --with-configure .
-            perl Makefile.PL
-            make
-            prove -wlvmb t
+
+      - name: Test on ${{ matrix.os.name }}
+        shell: cpa.sh {0}
+        timeout-minutes: 15
+        run: |
+          sudo ${{ matrix.os.pkginstall }}
+          pkg-config --modversion expat 2>/dev/null || true
+          curl -L https://cpanmin.us | sudo perl - --notest --installdeps --with-configure .
+          perl Makefile.PL
+          make
+          prove -wlvmb t
 
   fedora:
     needs: [ubuntu, linux]
@@ -325,7 +329,7 @@ jobs:
       AUTOMATED_TESTING: 1
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install dependencies
         run: |
           dnf -y install perl expat-devel git make gcc patch
@@ -356,7 +360,7 @@ jobs:
       RELEASE_TESTING: 1
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Perl
         run: brew install perl
       - name: expat version
@@ -377,7 +381,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Perl
         run: |
           choco install strawberryperl
