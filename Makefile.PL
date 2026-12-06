@@ -98,6 +98,7 @@ for my $candidate (@expat_lib_candidates) {
             lib     => [$candidate],
             header  => ['expat.h'],
             incpath => $expat_incpath,
+            no_execute => 1,
             ( $expat_libpath ? ( libpath => $expat_libpath ) : () ),
         )
     ) {
